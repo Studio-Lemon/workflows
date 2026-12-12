@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/Studio-Lemon/workflows/compare/v1.0.0...v1.1.0) (2026-12-12)
+
+
+### Features
+
+* accept the satispress host as a secret in plugin and theme releases ([#6](https://github.com/Studio-Lemon/workflows/issues/6)) ([3f62436](https://github.com/Studio-Lemon/workflows/commit/3f6243676095be41f139806a29474d77235739e2))
+
 ## 1.0.0 (2026-12-12)
 
 

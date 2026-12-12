@@ -74,7 +74,7 @@ on:
 
 jobs:
   release:
-    uses: Studio-Lemon/workflows/.github/workflows/theme-release.yml@main
+    uses: Studio-Lemon/workflows/.github/workflows/theme-release.yml@v1
     with:
       theme_name: "lemon-theme"
       build_blocks: true
@@ -88,7 +88,7 @@ Set `SATISPRESS_SSH_KEY` and `SATISPRESS_SSH_USER` as repository secrets, then u
 ```yaml
 jobs:
   release:
-    uses: Studio-Lemon/workflows/.github/workflows/theme-release.yml@main
+    uses: Studio-Lemon/workflows/.github/workflows/theme-release.yml@v1
     with:
       theme_name: "lemon-theme"
       build_blocks: true

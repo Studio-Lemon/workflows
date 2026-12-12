@@ -73,7 +73,7 @@ on:
 
 jobs:
   call-release:
-    uses: Studio-Lemon/workflows/.github/workflows/plugin-release.yml@main
+    uses: Studio-Lemon/workflows/.github/workflows/plugin-release.yml@v1
     with:
       plugin_name: "lemon-woo"
     secrets: inherit
@@ -86,7 +86,7 @@ Set `SATISPRESS_SSH_KEY` and `SATISPRESS_SSH_USER` as repository secrets, then u
 ```yaml
 jobs:
   call-release:
-    uses: Studio-Lemon/workflows/.github/workflows/plugin-release.yml@main
+    uses: Studio-Lemon/workflows/.github/workflows/plugin-release.yml@v1
     with:
       plugin_name: "lemon-woo"
       deploy_to_satispress: true

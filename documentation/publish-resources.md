@@ -35,7 +35,7 @@ jobs:
           repository: Studio-Lemon/wp-lemon-docs
           token: ${{ secrets.DOCS_TOKEN }}
           path: ./docs
-      - uses: Studio-Lemon/workflows/.github/actions/publish-resources@main
+      - uses: Studio-Lemon/workflows/.github/actions/publish-resources@v1
         with:
           publish_docs: 'true'
 ```

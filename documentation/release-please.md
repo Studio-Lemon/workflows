@@ -41,7 +41,7 @@ permissions:
 
 jobs:
   release-please:
-    uses: Studio-Lemon/workflows/.github/workflows/release-please.yml@main
+    uses: Studio-Lemon/workflows/.github/workflows/release-please.yml@v1
     secrets:
       release_please_token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
 ```
@@ -53,7 +53,7 @@ The caller's branch must match the repository's release source branch. For a dif
 ```yaml
 jobs:
   release-please:
-    uses: Studio-Lemon/workflows/.github/workflows/release-please.yml@main
+    uses: Studio-Lemon/workflows/.github/workflows/release-please.yml@v1
     with:
       config_file: .github/release-please-config.json
       manifest_file: .github/.release-please-manifest.json
@@ -67,7 +67,17 @@ jobs:
 - The caller workflow must grant `contents: write` and `pull-requests: write`.
 - `RELEASE_PLEASE_TOKEN` must be configured as an Actions secret.
 
+## Outputs
+
+Use these in a later job of the caller workflow, through `needs.<job>.outputs`.
+
+| Output | Description |
+| --- | --- |
+| `release_created` | `'true'` when this run created a release |
+| `tag_name` | Tag of the created release, e.g. `v1.2.0` |
+| `major` | Major version of the created release, e.g. `1` |
+
 ## Notes
 
-- Pin `@main` to a commit SHA when your repository requires immutable workflow dependencies.
+- Pin `@v1` to an exact release such as `@v1.2.0`, or to a commit SHA, when your repository requires immutable workflow dependencies.
 - The reusable workflow does not define `push` or `workflow_dispatch`; those triggers belong in the caller workflow.

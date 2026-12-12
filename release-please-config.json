@@ -1,0 +1,16 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "release-type": "simple",
+  "include-v-in-tag": true,
+  "include-component-in-tag": false,
+  "packages": {
+    ".": {
+      "release-as": "1.0.0",
+      "extra-files": [
+        ".github/workflows/plugin-release.yml",
+        ".github/workflows/theme-release.yml",
+        ".github/workflows/plugin-update-checker-sync.yml"
+      ]
+    }
+  }
+}

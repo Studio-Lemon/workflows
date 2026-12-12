@@ -64,7 +64,7 @@ permissions:
 
 jobs:
   puc:
-    uses: Studio-Lemon/workflows/.github/workflows/plugin-update-checker-sync.yml@main
+    uses: Studio-Lemon/workflows/.github/workflows/plugin-update-checker-sync.yml@v1
     with:
       target_version: ${{ inputs.target_version }}
       reviewers: "Levdbas"

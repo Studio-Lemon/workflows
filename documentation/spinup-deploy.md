@@ -23,7 +23,7 @@ on:
 
 jobs:
     deploy:
-        uses: Studio-Lemon/workflows/.github/workflows/spinup-deploy.yml@main
+        uses: Studio-Lemon/workflows/.github/workflows/spinup-deploy.yml@v1
         secrets: inherit
         with:
             initial_deploy: true
@@ -37,7 +37,7 @@ on:
         branches: [staging]
 jobs:
     deploy:
-        uses: Studio-Lemon/workflows/.github/workflows/spinup-deploy.yml@main
+        uses: Studio-Lemon/workflows/.github/workflows/spinup-deploy.yml@v1
         secrets: inherit
 ```
 
@@ -52,7 +52,7 @@ on:
 
 jobs:
     deploy:
-        uses: Studio-Lemon/workflows/.github/workflows/spinup-deploy.yml@main
+        uses: Studio-Lemon/workflows/.github/workflows/spinup-deploy.yml@v1
         with:
             theme: 'my-custom-theme'  # Optional - will auto-detect if not provided
             php_version: '8.2'        # Optional - defaults to '8.3'
@@ -78,7 +78,7 @@ on:
 
 jobs:
     deploy:
-        uses: Studio-Lemon/workflows/.github/workflows/spinup-deploy.yml@main
+        uses: Studio-Lemon/workflows/.github/workflows/spinup-deploy.yml@v1
         with:
             environment: production
         secrets: inherit
@@ -106,7 +106,7 @@ on:
 
 jobs:
     deploy:
-        uses: Studio-Lemon/workflows/.github/workflows/spinup-deploy.yml@main
+        uses: Studio-Lemon/workflows/.github/workflows/spinup-deploy.yml@v1
         with:
             environment: ${{ inputs.environment }}
         secrets: inherit

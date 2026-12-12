@@ -52,7 +52,7 @@ The action is designed to run inside an existing job that already has the reposi
 > **Note:** `satispress_ssh_user` and `satispress_ssh_key` are **action inputs**, so they go under `with:` here. This is different from the `theme-release` and `plugin-release` reusable workflows, where they are declared as `secrets` and are passed automatically via `secrets: inherit`.
 
 ```yaml
-- uses: Studio-Lemon/workflows/.github/actions/rsync-to-satispress@main
+- uses: Studio-Lemon/workflows/.github/actions/rsync-to-satispress@v1
   with:
     type: theme
     name: wp-lemon

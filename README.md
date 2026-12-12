@@ -30,7 +30,7 @@ Automates the creation of plugin ZIP archives and GitHub releases.
 **Quick Start:**
 
 ```yaml
-uses: Studio-Lemon/workflows/.github/workflows/plugin-release.yml@main
+uses: Studio-Lemon/workflows/.github/workflows/plugin-release.yml@v1
 with:
   plugin_name: "my-plugin"
 secrets: inherit
@@ -50,7 +50,7 @@ Automates the creation of theme ZIP archives and GitHub releases.
 **Quick Start:**
 
 ```yaml
-uses: Studio-Lemon/workflows/.github/workflows/theme-release.yml@main
+uses: Studio-Lemon/workflows/.github/workflows/theme-release.yml@v1
 with:
   theme_name: "my-theme"
   build_blocks: true
@@ -73,7 +73,7 @@ Complete WordPress theme deployment pipeline for SpinupWP servers.
 **Quick Start:**
 
 ```yaml
-uses: Studio-Lemon/workflows/.github/workflows/spinup-deploy.yml@main
+uses: Studio-Lemon/workflows/.github/workflows/spinup-deploy.yml@v1
 secrets: inherit
 ```
 
@@ -100,7 +100,7 @@ permissions:
 
 jobs:
   release-please:
-    uses: Studio-Lemon/workflows/.github/workflows/release-please.yml@main
+    uses: Studio-Lemon/workflows/.github/workflows/release-please.yml@v1
     secrets:
       release_please_token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
 ```
@@ -131,7 +131,7 @@ permissions:
 
 jobs:
   puc:
-    uses: Studio-Lemon/workflows/.github/workflows/plugin-update-checker-sync.yml@main
+    uses: Studio-Lemon/workflows/.github/workflows/plugin-update-checker-sync.yml@v1
     secrets:
       pr_token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
 ```
@@ -149,7 +149,7 @@ Built into the `plugin-release` and `theme-release` workflows via the `deploy_to
 **Quick Start:**
 
 ```yaml
-- uses: Studio-Lemon/workflows/.github/actions/rsync-to-satispress@main
+- uses: Studio-Lemon/workflows/.github/actions/rsync-to-satispress@v1
   with:
     type: theme
     name: wp-lemon
@@ -167,7 +167,7 @@ generated docs and the changelog. The caller supplies the source and authenticat
 docs checkouts and owns concurrency settings.
 
 ```yaml
-- uses: Studio-Lemon/workflows/.github/actions/publish-resources@main
+- uses: Studio-Lemon/workflows/.github/actions/publish-resources@v1
   with:
     publish_docs: 'false'
 ```
@@ -189,21 +189,50 @@ on:
 
 jobs:
   deploy:
-    uses: Studio-Lemon/workflows/.github/workflows/WORKFLOW_NAME.yml@main
+    uses: Studio-Lemon/workflows/.github/workflows/WORKFLOW_NAME.yml@v1
     with:
       # workflow-specific inputs
     secrets:
       # required secrets
 ```
 
+### 2. Pick a version
+
+Releases follow [Semantic Versioning](https://semver.org/). Choose the reference after `@`:
+
+| Reference | You get | Use when |
+| --- | --- | --- |
+| `@v1` | Every non-breaking release in the v1 line | Default for client projects |
+| `@v1.2.0` | Exactly that release | You need a fully fixed setup |
+| `@main` | Unreleased changes | Testing a change before it is released |
+
+A breaking change ships as a new major version (`v2`). Projects on `@v1` keep working until you move them over. See the [releases](https://github.com/Studio-Lemon/workflows/releases) for changelogs.
+
 ## 🛠 Development
+
+### Releasing
+
+Releases are automated with [Release Please](./documentation/release-please.md) through `.github/workflows/release.yml`:
+
+1. Merge pull requests into `main` with [Conventional Commit](https://www.conventionalcommits.org/) titles: `fix:` gives a patch, `feat:` a minor and `feat!:` or a `BREAKING CHANGE:` footer a major release.
+2. Release Please keeps a release pull request open with the next version and the changelog.
+3. Merging that pull request tags the release (e.g. `v1.3.0`), publishes it and moves the major tag (`v1`) to it.
+
+Workflows here call the actions in this repository by version, not by `@main`, so a release always uses the actions of the same release. Mark those references with `# x-release-please-version` and list the workflow file under `extra-files` in `release-please-config.json`; the release pull request then updates them:
+
+```yaml
+uses: Studio-Lemon/workflows/.github/actions/rsync-to-satispress@v1.0.0 # x-release-please-version
+```
+
+The `RELEASE_PLEASE_TOKEN` secret needs the `workflow` scope (or *Workflows: write* for a fine-grained token), because release pull requests change files in `.github/workflows/`.
 
 ### Adding New Workflows or Actions
 
 1. Create the workflow file in `.github/workflows/` or the action in `.github/actions/<name>/action.yml`
 2. Add `workflow_call` trigger (workflows) or `runs: using: composite` (actions) with appropriate inputs and secrets
-3. Document it in the `documentation/` folder
-4. Update this README
+3. When it uses an action from this repository, reference it by version as described under [Releasing](#releasing)
+4. Document it in the `documentation/` folder
+5. Update this README
 
 ### Workflow Design Principles
 

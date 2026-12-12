@@ -81,7 +81,7 @@ jobs:
 
       - name: Deploy to satispress
         if: ${{ inputs.deploy_to_satispress }}
-        uses: Studio-Lemon/workflows/.github/actions/rsync-to-satispress@v1.0.0 # x-release-please-version
+        uses: Studio-Lemon/workflows/.github/actions/rsync-to-satispress@v1.1.0 # x-release-please-version
         with:
           type: theme
           name: ${{ inputs.theme_name }}

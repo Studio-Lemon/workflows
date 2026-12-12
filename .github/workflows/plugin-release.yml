@@ -28,12 +28,25 @@ on:
         required: false
         type: number
         default: 22
+      composer_install:
+        description: "Run composer install --no-dev and ship vendor/ with the plugin (e.g. for the lemon-plugin-kit package)"
+        required: false
+        type: boolean
+        default: false
+      php_version:
+        description: "PHP version used for composer install"
+        required: false
+        type: string
+        default: "8.2"
     secrets:
       satispress_ssh_key:
         description: "SSH deploy key for satispress"
         required: false
       satispress_ssh_user:
         description: "Remote SSH user for satispress"
+        required: false
+      composer_github_token:
+        description: "Token with read access to private GitHub repositories that composer installs, e.g. Studio-Lemon/lemon-plugin-kit"
         required: false
 
 jobs:
@@ -78,6 +91,21 @@ jobs:
           set -e
           echo "Running build commands in $(pwd)"
           bash -lc "$BUILD_COMMANDS"
+      - name: Setup PHP
+        if: ${{ inputs.composer_install }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ inputs.php_version }}
+          tools: composer
+      - name: Install Composer dependencies
+        if: ${{ inputs.composer_install }}
+        working-directory: ${{ env.PLUGIN_DIR }}
+        env:
+          COMPOSER_GITHUB_TOKEN: ${{ secrets.composer_github_token || github.token }}
+        run: |
+          set -e
+          composer config --global github-oauth.github.com "$COMPOSER_GITHUB_TOKEN"
+          composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader
       - name: Deploy to satispress
         if: ${{ inputs.deploy_to_satispress }}
         uses: Studio-Lemon/workflows/.github/actions/rsync-to-satispress@main
@@ -90,6 +118,8 @@ jobs:
           satispress_ssh_key: ${{ secrets.satispress_ssh_key }}
       - name: Create zip archive
         working-directory: ${{ env.PLUGIN_DIR }}
+        env:
+          COMPOSER_INSTALL: ${{ inputs.composer_install }}
         run: |
           # Create base archive with prefix
           git archive --format=zip --prefix=$PLUGIN_NAME/ HEAD -o $PLUGIN_NAME.zip
@@ -101,6 +131,12 @@ jobs:
           if [ -d "dist" ]; then
             cp -r dist .zip-temp/$PLUGIN_NAME/
             (cd .zip-temp && zip -ur ../$PLUGIN_NAME.zip $PLUGIN_NAME/dist)
+          fi
+
+          # include vendor when composer installed it
+          if [ "$COMPOSER_INSTALL" = "true" ] && [ -d "vendor" ]; then
+            cp -r vendor .zip-temp/$PLUGIN_NAME/
+            (cd .zip-temp && zip -ur ../$PLUGIN_NAME.zip $PLUGIN_NAME/vendor)
           fi
 
           # include blocks automatically if present

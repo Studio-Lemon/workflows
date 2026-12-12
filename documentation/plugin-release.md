@@ -33,6 +33,18 @@ This reusable `plugin-release` workflow can be called from a central `.github` r
 - **Description:** SSH port of the satispress server.
 - **Default:** `22`
 
+### `composer_install` (optional)
+
+- **Type:** `boolean`
+- **Description:** When `true`, runs `composer install --no-dev` after the build and ships `vendor/` in the ZIP and the satispress deployment. Use it for plugins that bundle Composer packages, such as [lemon-plugin-kit](https://github.com/Studio-Lemon/lemon-plugin-kit). Don't list `vendor` as `export-ignore` in `.gitattributes`, or the satispress deployment skips it. Keep packages that need other credentials (e.g. satispress) in `require-dev`.
+- **Default:** `false`
+
+### `php_version` (optional)
+
+- **Type:** `string`
+- **Description:** PHP version used for `composer install`.
+- **Default:** `8.2`
+
 ## Secrets
 
 > Set these in your repository's **Settings → Secrets and variables → Actions**.
@@ -44,6 +56,10 @@ This reusable `plugin-release` workflow can be called from a central `.github` r
 ### `satispress_ssh_user` (optional)
 
 - **Description:** SSH user on the satispress server. Kept as a secret to avoid leaking server configuration. Required when `deploy_to_satispress` is `true`.
+
+### `composer_github_token` (optional)
+
+- **Description:** Token with read access to private GitHub repositories that composer installs. Without it the workflow uses `GITHUB_TOKEN`, which can only read public repositories. With `secrets: inherit`, name the secret `COMPOSER_GITHUB_TOKEN`.
 
 ## How to Use
 

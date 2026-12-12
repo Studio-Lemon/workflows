@@ -19,13 +19,13 @@ This reusable `plugin-release` workflow can be called from a central `.github` r
 ### `deploy_to_satispress` (optional)
 
 - **Type:** `boolean`
-- **Description:** When `true`, deploys the plugin to the satispress server via rsync after the release. Requires `remote_host`, `remote_user` secret, and the `deploy_key` secret.
+- **Description:** When `true`, deploys the plugin to the satispress server via rsync after the release. Requires the `satispress_host` secret (or the `remote_host` input), the `satispress_ssh_user` secret and the `satispress_ssh_key` secret.
 - **Default:** `false`
 
 ### `remote_host` (optional)
 
 - **Type:** `string`
-- **Description:** SSH hostname of the satispress server.
+- **Description:** SSH hostname of the satispress server. Prefer the `satispress_host` secret, so the host does not appear in public repositories. When both are set, this input wins.
 
 ### `remote_port` (optional)
 
@@ -52,6 +52,10 @@ This reusable `plugin-release` workflow can be called from a central `.github` r
 ### `satispress_ssh_key` (optional)
 
 - **Description:** Private SSH key used for the rsync deployment. Required when `deploy_to_satispress` is `true`.
+
+### `satispress_host` (optional)
+
+- **Description:** SSH hostname of the satispress server, used when the `remote_host` input is empty. With `secrets: inherit`, name the secret `SATISPRESS_HOST`.
 
 ### `satispress_ssh_user` (optional)
 
@@ -81,7 +85,7 @@ jobs:
 
 ### With Satispress Deployment
 
-Set `SATISPRESS_SSH_KEY` and `SATISPRESS_SSH_USER` as repository secrets, then use `secrets: inherit`.
+Set `SATISPRESS_HOST`, `SATISPRESS_SSH_KEY` and `SATISPRESS_SSH_USER` as repository secrets, then use `secrets: inherit`.
 
 ```yaml
 jobs:
@@ -90,7 +94,6 @@ jobs:
     with:
       plugin_name: "lemon-woo"
       deploy_to_satispress: true
-      remote_host: packagist.studiolemon.nl
     secrets: inherit
 ```
 

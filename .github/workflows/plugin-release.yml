@@ -20,7 +20,7 @@ on:
         type: boolean
         default: false
       remote_host:
-        description: "Remote SSH host for satispress"
+        description: "Remote SSH host for satispress. Prefer the satispress_host secret, so the host stays out of public repositories."
         required: false
         type: string
       remote_port:
@@ -41,6 +41,9 @@ on:
     secrets:
       satispress_ssh_key:
         description: "SSH deploy key for satispress"
+        required: false
+      satispress_host:
+        description: "Remote SSH host for satispress (used when the remote_host input is empty)"
         required: false
       satispress_ssh_user:
         description: "Remote SSH user for satispress"
@@ -66,12 +69,12 @@ jobs:
       - name: Validate satispress inputs
         if: ${{ inputs.deploy_to_satispress }}
         env:
-          REMOTE_HOST: ${{ inputs.remote_host }}
+          REMOTE_HOST: ${{ inputs.remote_host || secrets.satispress_host }}
           REMOTE_USER: ${{ secrets.satispress_ssh_user }}
           DEPLOY_KEY: ${{ secrets.satispress_ssh_key }}
         run: |
           missing=()
-          [[ -z "$REMOTE_HOST" ]] && missing+=("remote_host")
+          [[ -z "$REMOTE_HOST" ]] && missing+=("remote_host input or satispress_host secret")
           [[ -z "$REMOTE_USER" ]] && missing+=("satispress_ssh_user secret")
           [[ -z "$DEPLOY_KEY" ]] && missing+=("satispress_ssh_key secret")
           if [[ ${#missing[@]} -gt 0 ]]; then
@@ -112,7 +115,7 @@ jobs:
         with:
           type: plugin
           name: ${{ inputs.plugin_name }}
-          remote_host: ${{ inputs.remote_host }}
+          remote_host: ${{ inputs.remote_host || secrets.satispress_host }}
           remote_port: ${{ inputs.remote_port }}
           satispress_ssh_user: ${{ secrets.satispress_ssh_user }}
           satispress_ssh_key: ${{ secrets.satispress_ssh_key }}

@@ -32,13 +32,13 @@ The workflow automates the process of creating a release-ready ZIP archive for W
 ### `deploy_to_satispress` (optional)
 
 - **Type:** `boolean`
-- **Description:** When `true`, deploys the theme to the satispress server via rsync after the release. Requires `remote_host` input and the `satispress_ssh_user` and `satispress_ssh_key` secrets.
+- **Description:** When `true`, deploys the theme to the satispress server via rsync after the release. Requires the `satispress_host` secret (or the `remote_host` input) and the `satispress_ssh_user` and `satispress_ssh_key` secrets.
 - **Default:** `false`
 
 ### `remote_host` (optional)
 
 - **Type:** `string`
-- **Description:** SSH hostname of the satispress server.
+- **Description:** SSH hostname of the satispress server. Prefer the `satispress_host` secret, so the host does not appear in public repositories. When both are set, this input wins.
 
 ### `remote_port` (optional)
 
@@ -53,6 +53,10 @@ The workflow automates the process of creating a release-ready ZIP archive for W
 ### `satispress_ssh_key` (optional)
 
 - **Description:** Private SSH key used for the rsync deployment. Required when `deploy_to_satispress` is `true`.
+
+### `satispress_host` (optional)
+
+- **Description:** SSH hostname of the satispress server, used when the `remote_host` input is empty. With `secrets: inherit`, name the secret `SATISPRESS_HOST`.
 
 ### `satispress_ssh_user` (optional)
 
@@ -83,7 +87,7 @@ jobs:
 
 ### With Satispress Deployment
 
-Set `SATISPRESS_SSH_KEY` and `SATISPRESS_SSH_USER` as repository secrets, then use `secrets: inherit`. Do **not** put these under `with:` — they are workflow secrets, not inputs.
+Set `SATISPRESS_HOST`, `SATISPRESS_SSH_KEY` and `SATISPRESS_SSH_USER` as repository secrets, then use `secrets: inherit`. Do **not** put these under `with:` — they are workflow secrets, not inputs.
 
 ```yaml
 jobs:
@@ -93,7 +97,6 @@ jobs:
       theme_name: "lemon-theme"
       build_blocks: true
       deploy_to_satispress: true
-      remote_host: packagist.studiolemon.nl
     secrets: inherit
 ```
 

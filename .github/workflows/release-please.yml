@@ -42,7 +42,7 @@ jobs:
     steps:
       # A PAT is required because releases created with GITHUB_TOKEN do not trigger other workflows.
       - id: release
-        uses: googleapis/release-please-action@v5
+        uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
         with:
           token: ${{ secrets.release_please_token }}
           config-file: ${{ inputs.config_file }}

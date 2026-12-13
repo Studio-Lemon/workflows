@@ -48,7 +48,7 @@ jobs:
       THEME_NAME: ${{ inputs.theme_name }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Validate satispress inputs
         if: ${{ inputs.deploy_to_satispress }}
@@ -68,7 +68,7 @@ jobs:
 
       - name: Setup Nodejs with yarn caching
         if: ${{ inputs.build_blocks }}
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: lts/*
           cache: "yarn"
@@ -121,6 +121,6 @@ jobs:
 
       - name: Release (create GitHub release and upload assets)
         if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           files: ${{ env.THEME_NAME }}.zip

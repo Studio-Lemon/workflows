@@ -1,0 +1,15 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/*
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      github-actions-minor:
+        update-types: [minor, patch]
+    ignore:
+      # Self-references are bumped by release-please (x-release-please-version).
+      - dependency-name: Studio-Lemon/workflows*

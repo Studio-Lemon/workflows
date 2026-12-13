@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.2.0](https://github.com/Studio-Lemon/workflows/compare/v1.1.1...v1.2.0) (2026-12-13)
+
+
+### Features
+
+* add .gitattributes and workspace configuration for VS Code ([5b9204d](https://github.com/Studio-Lemon/workflows/commit/5b9204d9cec5b06b988cf0a1f0957f3d174a8b3a))
+* add workspace configuration for project structure ([e09c06a](https://github.com/Studio-Lemon/workflows/commit/e09c06a20bbf728473b2d52804b3c3df9513eb2b))
+
+
+### Bug Fixes
+
+* align action versions, default plugin-release PHP to 8.3, add Dependabot (C18, C20, C21) ([#15](https://github.com/Studio-Lemon/workflows/issues/15)) ([21d670f](https://github.com/Studio-Lemon/workflows/commit/21d670f5fb5671f42411b51719be7585992a2a37))
+
 ## [1.1.1](https://github.com/Studio-Lemon/workflows/compare/v1.1.0...v1.1.1) (2026-12-13)
 
 

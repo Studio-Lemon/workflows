@@ -39,7 +39,7 @@ A composite action that deploys a WordPress theme or plugin to a satispress serv
 ## How It Works
 
 1. Reads `.gitattributes` line by line and collects every pattern marked with `export-ignore`.
-2. Prepends the fixed flags `-avzr --delete --delete-excluded` and appends `--exclude=node_modules` unconditionally.
+2. Prepends the fixed flags `-avzr --delete --delete-excluded` and always excludes `.git` and `node_modules`, even when `.gitattributes` doesn't list them. Because of `--delete-excluded`, a `.git` folder left on the server by an earlier deploy is removed on the next one.
 3. Logs the final exclude list for easy inspection in the Actions output.
 4. Runs `burnett01/rsync-deployments` with the dynamically built switches string.
 

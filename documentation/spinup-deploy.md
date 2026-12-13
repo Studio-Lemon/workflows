@@ -238,7 +238,7 @@ also checks that the selected values are nonempty.
 ## Notes
 
 - Unsupported or empty environment values fail before SSH-key validation or any build/deployment work.
-- On an initial deployment, the caller's `.env.example` is copied unchanged to `files/.env`. Selecting production does not generate production settings; prepare the file for the intended target before using `initial_deploy: true`.
+- On an initial deployment, `files/.env` is made from the caller's `.env.example`: every salt gets a fresh random value and `WP_ENV` is set to the selected environment (`staging` or `production`). The job fails if a `generateme` placeholder is left. An existing `files/.env` is never overwritten, so re-running an initial deploy is safe. Database credentials and `WP_HOME` can't be known here: the job warns when they are still template values, and you set them on the server.
 - Production approval gates and branch restrictions are configured on the calling repository's GitHub Environment, not added by this workflow.
 - Use `secrets: inherit` when calling from the same organization
 - The workflow expects a `config.production.json` file that gets copied to `config.json` during build

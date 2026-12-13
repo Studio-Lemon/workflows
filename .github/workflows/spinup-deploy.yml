@@ -314,12 +314,52 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v7
 
-      - name: Deploy and rename .env.example to .env
+      - name: Prepare .env from .env.example
+        env:
+          DEPLOY_ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          set -euo pipefail
+          if [ ! -f .env.example ]; then
+            echo "::error::.env.example is missing, so there is no template for the server's .env."
+            exit 1
+          fi
+          mkdir -p .deploy-env
+          target=.deploy-env/.env
+          cp .env.example "$target"
+          # Fresh salts for every key, so no site runs on the template's placeholder values.
+          for key in AUTH_KEY SECURE_AUTH_KEY LOGGED_IN_KEY NONCE_KEY AUTH_SALT SECURE_AUTH_SALT LOGGED_IN_SALT NONCE_SALT; do
+            value=$(openssl rand -base64 48 | tr -d '\n/+=')
+            echo "::add-mask::$value"
+            if grep -qE "^${key}=" "$target"; then
+              sed -i -E "s|^${key}=.*|${key}='${value}'|" "$target"
+            else
+              printf "%s='%s'\n" "$key" "$value" >> "$target"
+            fi
+          done
+          # WP_ENV follows the selected environment instead of the template's "development".
+          if grep -qE '^WP_ENV=' "$target"; then
+            sed -i -E "s|^WP_ENV=.*|WP_ENV='${DEPLOY_ENVIRONMENT}'|" "$target"
+          else
+            printf "WP_ENV='%s'\n" "$DEPLOY_ENVIRONMENT" >> "$target"
+          fi
+          if grep -q 'generateme' "$target"; then
+            echo "::error::The prepared .env still contains 'generateme' placeholders."
+            exit 1
+          fi
+          # Database credentials and URLs are not known here: they must be set on the server.
+          left=$(grep -E "^(DB_NAME|DB_USER|DB_PASSWORD|WP_HOME)=" "$target" | grep -E "database_name|database_user|database_password|example\.com" | cut -d= -f1 | paste -sd ' ' - || true)
+          if [ -n "$left" ]; then
+            echo "::warning::Set these in files/.env on the server if it is new: $left"
+          fi
+
+      # --ignore-existing: an .env that is already on the server is never overwritten,
+      # so re-running an initial deploy cannot break a live site.
+      - name: Upload .env (only if the server has none)
         uses: burnett01/rsync-deployments@v9
         with:
-          switches: -avzr
+          switches: -avz --ignore-existing
           remote_path: files/.env
-          path: .env.example
+          path: .deploy-env/.env
           remote_host: ${{ secrets.SSH_HOST }}
           remote_port: 22
           remote_user: ${{ secrets.SSH_USER }}

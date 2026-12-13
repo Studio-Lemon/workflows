@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.1.1](https://github.com/Studio-Lemon/workflows/compare/v1.1.0...v1.1.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* always exclude .git from the satispress rsync deploy ([#8](https://github.com/Studio-Lemon/workflows/issues/8)) ([a5657fa](https://github.com/Studio-Lemon/workflows/commit/a5657fa3ff2cd1c9c72ffcc846bfed1c00e8aa64))
+* generate salts and WP_ENV for the initial .env, never overwrite it ([#11](https://github.com/Studio-Lemon/workflows/issues/11)) ([8ab0b5e](https://github.com/Studio-Lemon/workflows/commit/8ab0b5e8f8067d5faf783c37448c5f20c762ec38))
+* only deploy to satispress when the release workflows run for a tag ([#10](https://github.com/Studio-Lemon/workflows/issues/10)) ([e556cb7](https://github.com/Studio-Lemon/workflows/commit/e556cb7d07bd0297fcda5c0f84da2030728e564d))
+
 ## [1.1.0](https://github.com/Studio-Lemon/workflows/compare/v1.0.0...v1.1.0) (2026-12-12)
 
 

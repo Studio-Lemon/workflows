@@ -79,8 +79,14 @@ jobs:
           yarn install
           yarn run blocks:build
 
+      # Only a tag is a release: a manual run on a branch must never publish unreleased code.
+      - name: Skip satispress deploy (not a tag)
+        if: ${{ inputs.deploy_to_satispress && !startsWith(github.ref, 'refs/tags/') }}
+        env:
+          REF: ${{ github.ref }}
+        run: echo "::notice::$REF is not a tag, so nothing is deployed to satispress. Run the workflow from a release tag to deploy."
       - name: Deploy to satispress
-        if: ${{ inputs.deploy_to_satispress }}
+        if: ${{ inputs.deploy_to_satispress && startsWith(github.ref, 'refs/tags/') }}
         uses: Studio-Lemon/workflows/.github/actions/rsync-to-satispress@v1.1.0 # x-release-please-version
         with:
           type: theme

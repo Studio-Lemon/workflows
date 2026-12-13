@@ -32,7 +32,7 @@ The workflow automates the process of creating a release-ready ZIP archive for W
 ### `deploy_to_satispress` (optional)
 
 - **Type:** `boolean`
-- **Description:** When `true`, deploys the theme to the satispress server via rsync after the release. Requires the `satispress_host` secret (or the `remote_host` input) and the `satispress_ssh_user` and `satispress_ssh_key` secrets.
+- **Description:** When `true`, deploys the theme to the satispress server via rsync after the release. Requires the `satispress_host` secret (or the `remote_host` input) and the `satispress_ssh_user` and `satispress_ssh_key` secrets. Only runs when the workflow runs for a tag (a published release, or a manual run started from a tag); on a branch the deploy is skipped with a notice, so unreleased code never reaches satispress.
 - **Default:** `false`
 
 ### `remote_host` (optional)

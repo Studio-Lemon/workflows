@@ -39,9 +39,15 @@ on:
         description: "Remote SSH user for satispress"
         required: false
 
+permissions:
+  contents: read
+
 jobs:
   release:
     name: Build theme release & optional deploy to satispress
+    # Creates the GitHub release and uploads the zip. The caller must grant this too.
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     env:
       THEME_DIR: .

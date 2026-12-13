@@ -42,6 +42,9 @@ on:
         description: "SSH host for deployment"
         required: true
 
+permissions:
+  contents: read
+
 jobs:
   detect_theme:
     name: Detect Theme Name
@@ -65,10 +68,12 @@ jobs:
 
       - name: Auto-detect theme name
         id: detect-theme
+        env:
+          INPUT_THEME: ${{ inputs.theme }}
         run: |
-          if [ -n "${{ inputs.theme }}" ]; then
-            echo "Using provided theme: ${{ inputs.theme }}"
-            echo "THEME_NAME=${{ inputs.theme }}" >> $GITHUB_OUTPUT
+          if [ -n "$INPUT_THEME" ]; then
+            echo "Using provided theme: $INPUT_THEME"
+            THEME_NAME="$INPUT_THEME"
           else
             echo "Auto-detecting theme from web/app/themes directory..."
             if [ -d "web/app/themes" ]; then
@@ -76,7 +81,6 @@ jobs:
               THEME_NAME=$(find web/app/themes -maxdepth 1 -type d ! -path web/app/themes | head -n 1 | xargs basename)
               if [ -n "$THEME_NAME" ]; then
                 echo "Auto-detected theme: $THEME_NAME"
-                echo "THEME_NAME=$THEME_NAME" >> $GITHUB_OUTPUT
               else
                 echo "Error: No theme directory found in web/app/themes"
                 exit 1
@@ -86,6 +90,12 @@ jobs:
               exit 1
             fi
           fi
+          # The name ends up in paths, rsync excludes and sed, so allow only a plain directory name.
+          if ! [[ "$THEME_NAME" =~ ^[A-Za-z0-9._-]+$ ]] || [[ "$THEME_NAME" == .* ]]; then
+            echo "::error::Invalid theme name. Use letters, digits, dots, dashes and underscores only."
+            exit 1
+          fi
+          echo "THEME_NAME=$THEME_NAME" >> "$GITHUB_OUTPUT"
 
   build_php:
     name: Build PHP Dependencies
@@ -198,11 +208,13 @@ jobs:
           cache-dependency-path: web/app/themes/${{ needs.detect_theme.outputs.theme_name }}/yarn.lock
 
       - name: Build theme assets
+        env:
+          THEME_NAME: ${{ needs.detect_theme.outputs.theme_name }}
         run: |
-          cd ./web/app/themes/${{ needs.detect_theme.outputs.theme_name }}
+          cd "./web/app/themes/$THEME_NAME"
           cp ./resources/assets/config.json.example ./resources/assets/config.json
           # Replace 'wp-lemon-child' with actual theme name in config.json
-          sed -i 's/wp-lemon-child/${{ needs.detect_theme.outputs.theme_name }}/g' ./resources/assets/config.json
+          sed -i "s/wp-lemon-child/$THEME_NAME/g" ./resources/assets/config.json
           yarn install
           yarn run production
 

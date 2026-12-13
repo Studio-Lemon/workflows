@@ -25,12 +25,12 @@ jobs:
       group: wp-lemon-resources-publication
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.release.tag_name || github.sha }}
           fetch-depth: 0
           path: ./wp_lemon
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           repository: Studio-Lemon/wp-lemon-docs
           token: ${{ secrets.DOCS_TOKEN }}

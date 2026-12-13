@@ -37,7 +37,7 @@ on:
         description: "PHP version used for composer install"
         required: false
         type: string
-        default: "8.2"
+        default: "8.3"
     secrets:
       satispress_ssh_key:
         description: "SSH deploy key for satispress"

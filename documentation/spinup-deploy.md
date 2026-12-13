@@ -58,8 +58,8 @@ jobs:
         uses: Studio-Lemon/workflows/.github/workflows/spinup-deploy.yml@v1
         with:
             theme: 'my-custom-theme'  # Optional - will auto-detect if not provided
-            php_version: '8.2'        # Optional - defaults to '8.3'
-            node_version: '18'        # Optional - defaults to 'lts/*'
+            php_version: '8.4'        # Optional - defaults to '8.3'
+            node_version: '22'        # Optional - defaults to 'lts/*'
         secrets:
             SSH_KEY: ${{ secrets.SSH_KEY }}
             SSH_USER: ${{ secrets.SSH_USER }}

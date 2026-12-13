@@ -123,7 +123,7 @@ jobs:
         run: echo "::notice::$REF is not a tag, so nothing is deployed to satispress. Run the workflow from a release tag to deploy."
       - name: Deploy to satispress
         if: ${{ inputs.deploy_to_satispress && startsWith(github.ref, 'refs/tags/') }}
-        uses: Studio-Lemon/workflows/.github/actions/rsync-to-satispress@v1.2.0 # x-release-please-version
+        uses: Studio-Lemon/workflows/.github/actions/rsync-to-satispress@v1.2.1 # x-release-please-version
         with:
           type: plugin
           name: ${{ inputs.plugin_name }}

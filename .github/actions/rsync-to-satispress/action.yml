@@ -44,7 +44,7 @@ runs:
         echo "switches=$SWITCHES" >> $GITHUB_OUTPUT
 
     - name: rsync deployments
-      uses: burnett01/rsync-deployments@v9
+      uses: burnett01/rsync-deployments@b8733f9f81fe2d9c29b756e57cd373429be7bae2 # 9.0.4
       with:
         switches: ${{ steps.build-switches.outputs.switches }}
         remote_path: files/wp-content/${{ inputs.type }}s/${{ inputs.name }}

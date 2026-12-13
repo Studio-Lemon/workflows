@@ -1,4 +1,6 @@
-This reusable `spinup-initial-deploy` workflow can be called from a central `.github` repository or from other repositories to build and deploy WordPress themes to SpinupWP servers.
+# SpinupWP Deploy Workflow
+
+This reusable `spinup-deploy` workflow (`.github/workflows/spinup-deploy.yml`) can be called from a central `.github` repository or from other repositories to build and deploy WordPress themes to SpinupWP servers. Set `initial_deploy: true` for the first deployment of a site.
 
 ## Features
 
@@ -9,6 +11,7 @@ This reusable `spinup-initial-deploy` workflow can be called from a central `.gi
 - **Rsync deployment** to remote server
 - **Staging and production targets** using GitHub Environment secrets (staging by default)
 - **Cache clearing** via SpinupWP CLI
+- **Initial deploy** (`initial_deploy: true`) also creates `files/.env` on the server from `.env.example`, unless one already exists
 
 ## How to call from another repository (centralized `.github` repo)
 
@@ -140,11 +143,11 @@ Your calling repository should have this structure:
 │           └── your-theme-name/
 │               ├── resources/
 │               │   └── assets/
-│               │       ├── config.json
-│               │       └── config.production.json
+│               │       └── config.json.example
 │               ├── yarn.lock
 │               └── package.json
 ├── composer.json
+├── .env.example        # only needed for an initial deploy
 └── .github/
     └── workflows/
         └── deploy.yml
@@ -206,6 +209,7 @@ Both targets must use the existing remote layout: `files` for PHP files and
 | Input | Description | Required | Default |
 |-------|-------------|----------|---------|
 | `environment` | GitHub Environment selecting deployment secrets: `staging` or `production` | No | `staging` |
+| `initial_deploy` | First deployment of a site: also creates `files/.env` from `.env.example` (see Notes) | No | `false` |
 | `theme` | Theme name (e.g. 'lemon-theme') | No | Auto-detected from `web/app/themes/` |
 | `php_version` | PHP version to use | No | `'8.3'` |
 | `node_version` | Node.js version to use | No | `'lts/*'` |
@@ -231,17 +235,18 @@ also checks that the selected values are nonempty.
 4. **Install Composer dependencies** with Satispress authentication
 5. **Rsync Composer files** to server (excluding theme directory)
 6. **Setup Node.js** and install Yarn dependencies  
-7. **Build assets** (copies `config.production.json` to `config.json` and runs `yarn production`)
+7. **Build assets** (copies `resources/assets/config.json.example` to `config.json`, replaces `wp-lemon-child` with the theme name and runs `yarn run production`)
 8. **Deploy theme** via rsync to server
 9. **Clear cache** using SpinupWP CLI
+10. **Initial deploy only:** create `files/.env` from `.env.example` when the server has none (see Notes)
 
 ## Notes
 
 - Unsupported or empty environment values fail before SSH-key validation or any build/deployment work.
-- On an initial deployment, `files/.env` is made from the caller's `.env.example`: every salt gets a fresh random value and `WP_ENV` is set to the selected environment (`staging` or `production`). The job fails if a `generateme` placeholder is left. An existing `files/.env` is never overwritten, so re-running an initial deploy is safe. Database credentials and `WP_HOME` can't be known here: the job warns when they are still template values, and you set them on the server.
+- With `initial_deploy: true`, `files/.env` is made from the caller's `.env.example` (the job fails if that file is missing): every salt gets a fresh random value and `WP_ENV` is set to the selected environment (`staging` or `production`). The job fails if a `generateme` placeholder is left (salts are masked in the log). An existing `files/.env` is never overwritten, so re-running an initial deploy is safe. Database credentials and `WP_HOME` can't be known here: the job warns when they are still template values, and you set them on the server.
 - Production approval gates and branch restrictions are configured on the calling repository's GitHub Environment, not added by this workflow.
 - Use `secrets: inherit` when calling from the same organization
-- The workflow expects a `config.production.json` file that gets copied to `config.json` during build
+- The workflow expects a `resources/assets/config.json.example` file in the theme; it is copied to `config.json` during the build, with `wp-lemon-child` replaced by the theme name
 - Theme auto-detection finds the first directory in `web/app/themes/`
 - If no SATISPRESS_TOKEN is provided, authentication is skipped with a warning
 - The workflow runs `wp spinupwp cache purge-site` to clear caches after deployment

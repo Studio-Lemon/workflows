@@ -61,7 +61,7 @@ jobs:
               ;;
           esac
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Auto-detect theme name
         id: detect-theme
@@ -95,14 +95,14 @@ jobs:
       php_cache_key: ${{ steps.php-cache-key.outputs.key }}
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Compute PHP cache key
         id: php-cache-key
         run: echo "key=php-${{ runner.os }}-${{ hashFiles('composer.lock') }}" >> $GITHUB_OUTPUT
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: ${{ inputs.php_version || '8.3' }}
 
@@ -120,7 +120,7 @@ jobs:
 
       - name: Cache PHP dependencies
         id: cache-php
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             vendor/
@@ -129,7 +129,7 @@ jobs:
           key: ${{ steps.php-cache-key.outputs.key }}
 
       - name: Upload theme files
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: themes-source
           path: web/app/themes/
@@ -155,10 +155,10 @@ jobs:
             exit 1
           fi
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Restore PHP dependencies
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             vendor/
@@ -167,7 +167,7 @@ jobs:
           key: ${{ needs.build_php.outputs.php_cache_key }}
 
       - name: Deploy PHP files via rsync
-        uses: burnett01/rsync-deployments@v9
+        uses: burnett01/rsync-deployments@b8733f9f81fe2d9c29b756e57cd373429be7bae2 # 9.0.4
         with:
           switches: -avzr --exclude=".*" --exclude="babel.config.js" --exclude="phpcs.xml" --exclude="*.code-workspace" --exclude="web/app/themes/${{ needs.detect_theme.outputs.theme_name }}"
           remote_path: files
@@ -182,16 +182,16 @@ jobs:
     needs: [detect_theme, build_php]
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Download theme source files
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: themes-source
           path: web/app/themes/
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: ${{ inputs.node_version || 'lts/*' }}
           cache: "yarn"
@@ -207,7 +207,7 @@ jobs:
           yarn run production
 
       - name: Upload built theme assets
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: theme-assets-${{ needs.detect_theme.outputs.theme_name }}
           path: web/app/themes/${{ needs.detect_theme.outputs.theme_name }}/dist/
@@ -234,22 +234,22 @@ jobs:
             exit 1
           fi
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Download theme source files
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: themes-source
           path: web/app/themes/
 
       - name: Download built theme assets
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: theme-assets-${{ needs.detect_theme.outputs.theme_name }}
           path: web/app/themes/${{ needs.detect_theme.outputs.theme_name }}/dist/
 
       - name: Deploy theme files via rsync
-        uses: burnett01/rsync-deployments@6.0.0
+        uses: burnett01/rsync-deployments@45d84ad5f6c174f3e0ffc50e9060a9666d09c16e # 6.0.0
         with:
           switches: -avzr --delete --delete-excluded --exclude=".*" --exclude="babel.config.js" --exclude="package.json" --exclude="phpcs.xml.dist" --exclude="phpstan.neon.dist" --exclude="*.md" --exclude="yarn.lock" --exclude="package.lock" --exclude="node_modules"
           remote_path: files/web/app/themes/
@@ -279,7 +279,7 @@ jobs:
             exit 1
           fi
       - name: Login and clear cache
-        uses: appleboy/ssh-action@v1.2.5
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
@@ -312,7 +312,7 @@ jobs:
             exit 1
           fi
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Prepare .env from .env.example
         env:
@@ -355,7 +355,7 @@ jobs:
       # --ignore-existing: an .env that is already on the server is never overwritten,
       # so re-running an initial deploy cannot break a live site.
       - name: Upload .env (only if the server has none)
-        uses: burnett01/rsync-deployments@v9
+        uses: burnett01/rsync-deployments@b8733f9f81fe2d9c29b756e57cd373429be7bae2 # 9.0.4
         with:
           switches: -avz --ignore-existing
           remote_path: files/.env

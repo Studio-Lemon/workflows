@@ -154,8 +154,8 @@ Built into the `plugin-release` and `theme-release` workflows via the `deploy_to
     type: theme
     name: wp-lemon
     remote_host: packagist.studiolemon.nl
-    remote_user: packagist
-    deploy_key: ${{ secrets.DEPLOY_KEY }}
+    satispress_ssh_user: ${{ secrets.SATISPRESS_SSH_USER }}
+    satispress_ssh_key: ${{ secrets.SATISPRESS_SSH_KEY }}
 ```
 
 ### [Publish WP Lemon resources](./documentation/publish-resources.md)

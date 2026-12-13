@@ -52,9 +52,15 @@ on:
         description: "Token with read access to private GitHub repositories that composer installs, e.g. Studio-Lemon/lemon-plugin-kit"
         required: false
 
+permissions:
+  contents: read
+
 jobs:
   release:
     name: Build plugin release & optionally deploy to satispress
+    # Creates the GitHub release and uploads the zip. The caller must grant this too.
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     env:
       PLUGIN_DIR: .

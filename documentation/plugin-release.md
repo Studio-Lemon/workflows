@@ -43,7 +43,7 @@ This reusable `plugin-release` workflow can be called from a central `.github` r
 
 - **Type:** `string`
 - **Description:** PHP version used for `composer install`.
-- **Default:** `8.2`
+- **Default:** `8.3`
 
 ## Secrets
 

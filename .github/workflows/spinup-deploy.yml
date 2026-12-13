@@ -191,7 +191,7 @@ jobs:
           path: web/app/themes/
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ inputs.node_version || 'lts/*' }}
           cache: "yarn"
@@ -249,7 +249,7 @@ jobs:
           path: web/app/themes/${{ needs.detect_theme.outputs.theme_name }}/dist/
 
       - name: Deploy theme files via rsync
-        uses: burnett01/rsync-deployments@6.0.0
+        uses: burnett01/rsync-deployments@v9
         with:
           switches: -avzr --delete --delete-excluded --exclude=".*" --exclude="babel.config.js" --exclude="package.json" --exclude="phpcs.xml.dist" --exclude="phpstan.neon.dist" --exclude="*.md" --exclude="yarn.lock" --exclude="package.lock" --exclude="node_modules"
           remote_path: files/web/app/themes/

@@ -29,7 +29,8 @@ runs:
       id: build-switches
       shell: bash
       run: |
-        SWITCHES="-avzr --delete --delete-excluded --exclude=node_modules" 
+        # .git is always excluded: a package must never ship its repository, whatever .gitattributes says.
+        SWITCHES="-avzr --delete --delete-excluded --exclude=.git --exclude=node_modules"
         if [ -f ".gitattributes" ]; then
           while IFS= read -r line || [ -n "$line" ]; do
             [[ -z "$line" || "$line" == \#* ]] && continue

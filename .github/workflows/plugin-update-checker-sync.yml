@@ -65,7 +65,7 @@ jobs:
 
       - name: Update plugin-update-checker
         id: puc
-        uses: Studio-Lemon/workflows/.github/actions/update-plugin-update-checker@v1.1.1 # x-release-please-version
+        uses: Studio-Lemon/workflows/.github/actions/update-plugin-update-checker@v1.2.0 # x-release-please-version
         with:
           puc_path: ${{ inputs.puc_path }}
           target_version: ${{ inputs.target_version }}

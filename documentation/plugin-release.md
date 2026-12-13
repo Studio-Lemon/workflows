@@ -19,7 +19,7 @@ This reusable `plugin-release` workflow can be called from a central `.github` r
 ### `deploy_to_satispress` (optional)
 
 - **Type:** `boolean`
-- **Description:** When `true`, deploys the plugin to the satispress server via rsync after the release. Requires the `satispress_host` secret (or the `remote_host` input), the `satispress_ssh_user` secret and the `satispress_ssh_key` secret.
+- **Description:** When `true`, deploys the plugin to the satispress server via rsync after the release. Requires the `satispress_host` secret (or the `remote_host` input), the `satispress_ssh_user` secret and the `satispress_ssh_key` secret. Only runs when the workflow runs for a tag (a published release, or a manual run started from a tag); on a branch the deploy is skipped with a notice, so unreleased code never reaches satispress.
 - **Default:** `false`
 
 ### `remote_host` (optional)

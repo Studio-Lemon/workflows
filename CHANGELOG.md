@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.3.0](https://github.com/Studio-Lemon/workflows/compare/v1.2.1...v1.3.0) (2026-12-30)
+
+
+### Features
+
+* delete build artifacts after a successful theme deploy ([#29](https://github.com/Studio-Lemon/workflows/issues/29)) ([10aabda](https://github.com/Studio-Lemon/workflows/commit/10aabdab342c2133fb36dfe344f50b81d7556191))
+* validate configuration and test the SSH connection before deploying ([#25](https://github.com/Studio-Lemon/workflows/issues/25)) ([e41fa89](https://github.com/Studio-Lemon/workflows/commit/e41fa8923acc47344c7cfe41a1ac33965bdab8a0))
+
+
+### Bug Fixes
+
+* allow SSH secrets stored only in GitHub environments ([#24](https://github.com/Studio-Lemon/workflows/issues/24)) ([b268e86](https://github.com/Studio-Lemon/workflows/commit/b268e86ee6cd138884b82b7bae365eec8bad94ec))
+* stop the build when the Satispress token is missing ([#28](https://github.com/Studio-Lemon/workflows/issues/28)) ([fe36b04](https://github.com/Studio-Lemon/workflows/commit/fe36b04bb4480a71fd48f7b994630899bef94dc5))
+
+
+### Performance Improvements
+
+* build an authoritative Composer classmap in spinup-deploy ([#27](https://github.com/Studio-Lemon/workflows/issues/27)) ([7d4c95c](https://github.com/Studio-Lemon/workflows/commit/7d4c95c08e15d8f1534cc70a06f42d5ff5d6e3d7))
+
 ## [1.2.1](https://github.com/Studio-Lemon/workflows/compare/v1.2.0...v1.2.1) (2026-12-13)
 
 

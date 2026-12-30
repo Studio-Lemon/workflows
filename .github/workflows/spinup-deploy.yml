@@ -32,15 +32,17 @@ on:
       SATISPRESS_TOKEN:
         description: "Satispress token for private Composer packages"
         required: false
+      # Not required here: GitHub checks this before a job binds to its environment, so secrets stored
+      # only in the environment would be rejected. Every server-facing job checks them at runtime.
       SSH_KEY:
         description: "SSH private key for deployment"
-        required: true
+        required: false
       SSH_USER:
         description: "SSH username for deployment"
-        required: true
+        required: false
       SSH_HOST:
         description: "SSH host for deployment"
-        required: true
+        required: false
 
 permissions:
   contents: read

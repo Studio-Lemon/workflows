@@ -245,7 +245,8 @@ that the values are nonempty before connecting.
 8. **Build assets** (copies `resources/assets/config.json.example` to `config.json`, replaces `wp-lemon-child` with the theme name and runs `yarn run production`)
 9. **Deploy theme** via rsync to server
 10. **Clear cache** using SpinupWP CLI
-11. **Initial deploy only:** create `files/.env` from `.env.example` when the server has none (see Notes)
+11. **Production only:** send the wp-lemon diagnostics with `wp lemon send-diagnostics` (see Notes)
+12. **Initial deploy only:** create `files/.env` from `.env.example` when the server has none (see Notes)
 
 ## Notes
 
@@ -259,5 +260,6 @@ that the values are nonempty before connecting.
 - Theme auto-detection finds the first directory in `web/app/themes/`
 - If no SATISPRESS_TOKEN is provided, the build stops with an error when `composer.lock` contains Satispress packages. Other projects continue without Satispress authentication.
 - The workflow runs `wp spinupwp cache purge-site` to clear caches after deployment
+- After a successful production deploy, the workflow runs `wp lemon send-diagnostics` on the server. If that fails, for example because the site's wp-lemon version does not have the command yet, the step shows an error but the deployment still succeeds. Staging is skipped, because the command only sends when `WP_ENV` is `production`.
 
 This README is intentionally concise — edit as needed for your org's conventions.

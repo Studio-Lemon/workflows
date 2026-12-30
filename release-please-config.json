@@ -8,7 +8,8 @@
       "extra-files": [
         ".github/workflows/plugin-release.yml",
         ".github/workflows/theme-release.yml",
-        ".github/workflows/plugin-update-checker-sync.yml"
+        ".github/workflows/plugin-update-checker-sync.yml",
+        ".github/workflows/spinup-deploy.yml"
       ]
     }
   }

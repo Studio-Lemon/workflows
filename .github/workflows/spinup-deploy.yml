@@ -331,6 +331,20 @@ jobs:
               wp spinupwp cache purge-site >/dev/null 2>&1 || true
             fi
 
+      # A step here instead of its own job: every job bound to an environment can need its own approval.
+      # Production only: the command refuses to send when WP_ENV is not production.
+      - name: Send wp-lemon diagnostics
+        if: inputs.environment == 'production'
+        # Older wp-lemon versions do not have this command, and the site is already deployed.
+        continue-on-error: true
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          command_timeout: 2m
+          script: cd files && wp lemon send-diagnostics
+
   deploy_env:
     name: Deploy Environment File to ${{ inputs.environment }} (Initial Deploy Only)
     runs-on: ubuntu-latest

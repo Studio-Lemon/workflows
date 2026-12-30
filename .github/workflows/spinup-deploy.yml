@@ -55,6 +55,12 @@ jobs:
     # Anything other than production binds to staging, and the first step rejects invalid values.
     environment: ${{ inputs.environment == 'production' && 'production' || 'staging' }}
     steps:
+      - name: Log workflow version
+        # The marker lets release-please bump the version on each release.
+        run: |
+          echo "spinup-deploy workflow version: v1.4.0" # x-release-please-version
+          echo "spinup-deploy workflow version: v1.4.0" >> "$GITHUB_STEP_SUMMARY" # x-release-please-version
+
       - name: Validate deployment environment
         env:
           DEPLOY_ENVIRONMENT: ${{ inputs.environment }}

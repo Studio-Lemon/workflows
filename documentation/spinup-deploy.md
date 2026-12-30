@@ -223,9 +223,11 @@ Both targets must use the existing remote layout: `files` for PHP files and
 | `SSH_HOST` | SSH hostname from selected environment | Yes |
 | `SATISPRESS_TOKEN` | Repository/organization Satispress authentication token | No |
 
-Use `secrets: inherit` or explicitly pass the names in the caller. Required
-secret declarations check the caller's secret contract; runtime validation
-also checks that the selected values are nonempty.
+Use `secrets: inherit` or explicitly pass the names in the caller. The `SSH_*`
+secrets are needed to deploy, but the workflow declares them as optional: GitHub
+checks required secrets before a job binds to its environment, so it would reject
+secrets stored only in `staging` or `production`. Each server-facing job checks
+that the values are nonempty before connecting.
 
 ## What the workflow does
 

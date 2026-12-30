@@ -254,10 +254,12 @@ jobs:
           echo "Plugins to remove from the server:"
           cat "$RUNNER_TEMP/removed-plugins"
 
+      # Allowlist for the repository root: only what the site needs at runtime is sent, so docs, yarn.lock,
+      # scripts and a stray node_modules stay off the server. The first matching rule wins: keep "/*" last.
       - name: Deploy PHP files via rsync
         uses: burnett01/rsync-deployments@b8733f9f81fe2d9c29b756e57cd373429be7bae2 # 9.0.4
         with:
-          switches: -avzr --exclude=".*" --exclude="babel.config.js" --exclude="phpcs.xml" --exclude="*.code-workspace" --exclude="web/app/themes/${{ needs.detect_theme.outputs.theme_name }}" --exclude="/vendor/composer/installed.json" --exclude="*.sql" --exclude="*.sql.gz" --exclude="*.sql.zip"
+          switches: -avzr --exclude=".*" --exclude="babel.config.js" --exclude="phpcs.xml" --exclude="web/app/themes/${{ needs.detect_theme.outputs.theme_name }}" --exclude="/vendor/composer/installed.json" --exclude="*.sql" --exclude="*.sql.gz" --exclude="*.sql.zip" --include="/web/" --include="/config/" --include="/vendor/" --include="/composer.json" --include="/composer.lock" --include="/wp-cli.yml" --exclude="/*"
           remote_path: files
           remote_host: ${{ secrets.SSH_HOST }}
           remote_port: 22

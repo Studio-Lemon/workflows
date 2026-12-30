@@ -239,7 +239,7 @@ that the values are nonempty before connecting.
 2. **Checkout** the calling repository
 3. **Auto-detect theme** from `web/app/themes/` directory (unless specified)
 4. **Setup PHP** with specified version
-5. **Install Composer dependencies** with Satispress authentication
+5. **Install Composer dependencies** with Satispress authentication and an authoritative classmap autoloader
 6. **Rsync Composer files** to server (excluding theme directory)
 7. **Setup Node.js** and install Yarn dependencies  
 8. **Build assets** (copies `resources/assets/config.json.example` to `config.json`, replaces `wp-lemon-child` with the theme name and runs `yarn run production`)
@@ -252,6 +252,7 @@ that the values are nonempty before connecting.
 - Unsupported or empty environment values fail before SSH-key validation or any build/deployment work.
 - With `initial_deploy: true`, `files/.env` is made from the caller's `.env.example` (the job fails if that file is missing): every salt gets a fresh random value and `WP_ENV` is set to the selected environment (`staging` or `production`). The job fails if a `generateme` placeholder is left (salts are masked in the log). An existing `files/.env` is never overwritten, so re-running an initial deploy is safe. Database credentials and `WP_HOME` can't be known here: the job warns when they are still template values, and you set them on the server.
 - Production approval gates and branch restrictions are configured on the calling repository's GitHub Environment, not added by this workflow.
+- Composer builds an authoritative classmap (`--classmap-authoritative`): its autoloader only finds classes that exist during the build. Classes generated on the server afterwards need their own autoloader.
 - Use `secrets: inherit` when calling from the same organization
 - The workflow expects a `resources/assets/config.json.example` file in the theme; it is copied to `config.json` during the build, with `wp-lemon-child` replaced by the theme name
 - Theme auto-detection finds the first directory in `web/app/themes/`

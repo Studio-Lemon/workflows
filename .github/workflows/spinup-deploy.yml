@@ -155,7 +155,9 @@ jobs:
 
       - name: Compute PHP cache key
         id: php-cache-key
-        run: echo "key=php-${{ runner.os }}-${{ hashFiles('composer.lock') }}" >> $GITHUB_OUTPUT
+        # Unique per run: the cache only hands files to the deploy job. A hit from an earlier run would
+        # overwrite the fresh vendor/, and an old authoritative classmap cannot find newly added classes.
+        run: echo "key=php-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}" >> $GITHUB_OUTPUT
 
       - name: Setup PHP
         uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
@@ -172,7 +174,7 @@ jobs:
           else
             echo "Warning: No SATISPRESS_TOKEN found, skipping Satispress authentication"
           fi
-          composer install --prefer-dist --no-progress
+          composer install --prefer-dist --no-progress --classmap-authoritative
 
       - name: Cache PHP dependencies
         id: cache-php

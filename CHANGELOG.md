@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.4.1](https://github.com/Studio-Lemon/workflows/compare/v1.4.0...v1.4.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* deploy only runtime files from the repository root ([#35](https://github.com/Studio-Lemon/workflows/issues/35)) ([d407683](https://github.com/Studio-Lemon/workflows/commit/d407683e777875716f9ee27d0f1c28f01a7cfa41))
+* leave build files out of the theme deploy ([#34](https://github.com/Studio-Lemon/workflows/issues/34)) ([b562e60](https://github.com/Studio-Lemon/workflows/commit/b562e6080a7c279516d1fbe5f9c74f1e1a08095b))
+* make spinup-deploy safer (C30, C31, C32) ([#32](https://github.com/Studio-Lemon/workflows/issues/32)) ([8ecf610](https://github.com/Studio-Lemon/workflows/commit/8ecf6103c9b2f5758e7bf78bf4c870d7b86ad247))
+
 ## [1.4.0](https://github.com/Studio-Lemon/workflows/compare/v1.3.0...v1.4.0) (2026-12-30)
 
 

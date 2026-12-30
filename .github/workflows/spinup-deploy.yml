@@ -294,6 +294,25 @@ jobs:
           remote_port: 22
           remote_user: ${{ secrets.SSH_USER }}
           remote_key: ${{ secrets.SSH_KEY }}
+
+  cleanup_artifacts:
+    name: Remove Build Artifacts
+    runs-on: ubuntu-latest
+    # Only after a successful theme deploy: re-running a failed one still needs these files.
+    needs: [detect_theme, deploy_theme]
+    # The action uses the runner's own artifact token. Do not add "actions: write": callers that
+    # do not grant it would fail to start.
+    permissions: {}
+    steps:
+      - name: Delete artifacts of this run
+        uses: geekyeggo/delete-artifact@176a747ab7e287e3ff4787bf8a148716375ca118 # v6.0.0
+        # The site is already deployed, and leftovers expire after a day.
+        continue-on-error: true
+        with:
+          name: |
+            themes-source
+            theme-assets-${{ needs.detect_theme.outputs.theme_name }}
+
   clear_cache:
     name: Clear Cache on ${{ inputs.environment }}
     runs-on: ubuntu-latest

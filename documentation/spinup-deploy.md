@@ -251,6 +251,7 @@ that the values are nonempty before connecting.
 
 - Unsupported or empty environment values fail before SSH-key validation or any build/deployment work.
 - With `initial_deploy: true`, `files/.env` is made from the caller's `.env.example` (the job fails if that file is missing): every salt gets a fresh random value and `WP_ENV` is set to the selected environment (`staging` or `production`). The job fails if a `generateme` placeholder is left (salts are masked in the log). An existing `files/.env` is never overwritten, so re-running an initial deploy is safe. Database credentials and `WP_HOME` can't be known here: the job warns when they are still template values, and you set them on the server.
+- The theme files and built assets are passed between jobs as artifacts, which are deleted once the theme is deployed. If the theme deploy fails they are kept for one day, so you can re-run the failed jobs. After a successful theme deploy, use "Re-run all jobs" instead of re-running only the theme deploy job.
 - Production approval gates and branch restrictions are configured on the calling repository's GitHub Environment, not added by this workflow.
 - Composer builds an authoritative classmap (`--classmap-authoritative`): its autoloader only finds classes that exist during the build. Classes generated on the server afterwards need their own autoloader.
 - Use `secrets: inherit` when calling from the same organization

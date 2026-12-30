@@ -170,7 +170,11 @@ jobs:
         run: |
           if [ -n "$SATISPRESS_TOKEN" ]; then
             composer config -a -g http-basic.packagist.studiolemon.nl \
-            $SATISPRESS_TOKEN satispress
+            "$SATISPRESS_TOKEN" satispress
+          elif grep -qsF 'packagist.studiolemon.nl' composer.lock \
+            || { [ ! -f composer.lock ] && grep -qsF 'packagist.studiolemon.nl' composer.json; }; then
+            echo "::error::SATISPRESS_TOKEN is missing, but this project installs Satispress packages. Add it as a repository secret, not an environment secret. On the GitHub Free plan, private repositories cannot use organization secrets."
+            exit 1
           else
             echo "Warning: No SATISPRESS_TOKEN found, skipping Satispress authentication"
           fi

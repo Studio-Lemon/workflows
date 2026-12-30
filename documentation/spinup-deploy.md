@@ -173,7 +173,7 @@ same secret names in each environment:
 Under **Settings > Secrets and variables > Actions**, add:
 
 - `SSH_KEY`: Shared SSH private key authorized for both targets
-- `SATISPRESS_TOKEN`: Optional Satispress token for the Composer build
+- `SATISPRESS_TOKEN`: Satispress token for the Composer build, only needed when the project installs Satispress packages. On the GitHub Free plan, private repositories cannot use organization secrets, so add it to the repository itself
 
 If SSH keys differ, put `SSH_KEY` in each environment instead. Environment
 secrets take precedence over repository or organization secrets with the same
@@ -256,7 +256,7 @@ that the values are nonempty before connecting.
 - Use `secrets: inherit` when calling from the same organization
 - The workflow expects a `resources/assets/config.json.example` file in the theme; it is copied to `config.json` during the build, with `wp-lemon-child` replaced by the theme name
 - Theme auto-detection finds the first directory in `web/app/themes/`
-- If no SATISPRESS_TOKEN is provided, authentication is skipped with a warning
+- If no SATISPRESS_TOKEN is provided, the build stops with an error when `composer.lock` contains Satispress packages. Other projects continue without Satispress authentication.
 - The workflow runs `wp spinupwp cache purge-site` to clear caches after deployment
 
 This README is intentionally concise — edit as needed for your org's conventions.

@@ -7,6 +7,7 @@ This reusable `spinup-deploy` workflow (`.github/workflows/spinup-deploy.yml`) c
 - **Auto-detects theme name** from `web/app/themes/` directory (or accepts manual override)
 - **Configurable PHP and Node.js versions**
 - **Optional SATISPRESS_TOKEN** from the calling repository or organization
+- **Upfront validation** of the environment, SSH credentials and SSH connection, before anything is built
 - **Full build pipeline** with Composer dependencies and Yarn asset compilation
 - **Rsync deployment** to remote server
 - **Staging and production targets** using GitHub Environment secrets (staging by default)
@@ -182,8 +183,9 @@ jobs do not bind to a deployment environment. Secrets stored only in the
 
 Pass `secrets: inherit` from the caller, as shown in the dropdown example.
 Explicit same-name secret mappings, as in the advanced example, also work.
-Each server-facing job checks for missing credentials and an invalid SSH key
-before connecting.
+The `validate` job runs first: it checks for missing credentials and an invalid
+SSH key, then opens a test SSH connection. If that fails, nothing is built or
+deployed.
 
 ### Compatibility and environment protections
 
@@ -191,14 +193,16 @@ Existing callers still default to staging. Repository-level SSH secrets remain
 usable as fallbacks, but for a two-target setup remove repository/organization
 `SSH_USER` and `SSH_HOST` fallbacks after populating both environments. Otherwise
 a missing environment secret can resolve to a shared value instead of failing.
-The workflow checks that credentials exist; it cannot verify that a host
+The workflow checks that credentials exist and can log in; it cannot verify that a host
 actually belongs to the selected environment.
 
 Create both environments explicitly before deployment. GitHub can create a
 referenced environment automatically, without secrets or protection rules.
 Required reviewers and branch restrictions are optional settings on each
-environment. They apply to every environment-bound job, so the separate PHP,
-theme, cache and initial environment-file jobs can each require approval.
+environment. They apply to every environment-bound job, so the separate
+validate, PHP, theme, cache and initial environment-file jobs can each require
+approval. With required reviewers, the first approval is needed before the build
+starts, because the connection test uses the environment's secrets.
 Build jobs remain environment-independent.
 
 Both targets must use the existing remote layout: `files` for PHP files and
@@ -229,16 +233,17 @@ also checks that the selected values are nonempty.
 
 ## What the workflow does
 
-1. **Checkout** the calling repository
-2. **Auto-detect theme** from `web/app/themes/` directory (unless specified)
-3. **Setup PHP** with specified version
-4. **Install Composer dependencies** with Satispress authentication
-5. **Rsync Composer files** to server (excluding theme directory)
-6. **Setup Node.js** and install Yarn dependencies  
-7. **Build assets** (copies `resources/assets/config.json.example` to `config.json`, replaces `wp-lemon-child` with the theme name and runs `yarn run production`)
-8. **Deploy theme** via rsync to server
-9. **Clear cache** using SpinupWP CLI
-10. **Initial deploy only:** create `files/.env` from `.env.example` when the server has none (see Notes)
+1. **Validate** the environment name and SSH credentials, and test the SSH connection
+2. **Checkout** the calling repository
+3. **Auto-detect theme** from `web/app/themes/` directory (unless specified)
+4. **Setup PHP** with specified version
+5. **Install Composer dependencies** with Satispress authentication
+6. **Rsync Composer files** to server (excluding theme directory)
+7. **Setup Node.js** and install Yarn dependencies  
+8. **Build assets** (copies `resources/assets/config.json.example` to `config.json`, replaces `wp-lemon-child` with the theme name and runs `yarn run production`)
+9. **Deploy theme** via rsync to server
+10. **Clear cache** using SpinupWP CLI
+11. **Initial deploy only:** create `files/.env` from `.env.example` when the server has none (see Notes)
 
 ## Notes
 

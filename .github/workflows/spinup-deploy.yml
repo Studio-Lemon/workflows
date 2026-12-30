@@ -46,11 +46,12 @@ permissions:
   contents: read
 
 jobs:
-  detect_theme:
-    name: Detect Theme Name
+  validate:
+    name: Validate Configuration and Test Connection
     runs-on: ubuntu-latest
-    outputs:
-      theme_name: ${{ steps.detect-theme.outputs.THEME_NAME }}
+    # Never bind to an unchecked name: GitHub creates unknown environments automatically.
+    # Anything other than production binds to staging, and the first step rejects invalid values.
+    environment: ${{ inputs.environment == 'production' && 'production' || 'staging' }}
     steps:
       - name: Validate deployment environment
         env:
@@ -63,6 +64,49 @@ jobs:
               exit 1
               ;;
           esac
+
+      - name: Validate SSH credentials
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          if [ -z "$SSH_KEY" ] || [ -z "$SSH_USER" ] || [ -z "$SSH_HOST" ]; then
+            echo "::error::Missing deployment credentials. Configure SSH_KEY, SSH_USER and SSH_HOST for the selected environment."
+            exit 1
+          fi
+          if ! printf '%s\n' "$SSH_KEY" | ssh-keygen -y -f /dev/stdin > /dev/null; then
+            echo "::error::SSH_KEY must be a valid, unencrypted SSH private key."
+            exit 1
+          fi
+
+      - name: Test SSH connection
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          key_file=$(mktemp)
+          trap 'rm -f "$key_file"' EXIT
+          printf '%s\n' "$SSH_KEY" > "$key_file"
+          if ! ssh -i "$key_file" -p 22 -l "$SSH_USER" \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o ConnectTimeout=15 \
+            -o StrictHostKeyChecking=accept-new \
+            -- "$SSH_HOST" true; then
+            echo "::error::SSH connection failed. Check SSH_HOST, SSH_USER, the server's firewall and that the public key of SSH_KEY is authorized for this user."
+            exit 1
+          fi
+          echo "SSH connection successful."
+
+  detect_theme:
+    name: Detect Theme Name
+    runs-on: ubuntu-latest
+    needs: validate
+    outputs:
+      theme_name: ${{ steps.detect-theme.outputs.THEME_NAME }}
+    steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -150,20 +194,6 @@ jobs:
     environment: ${{ inputs.environment }}
     needs: [detect_theme, build_php]
     steps:
-      - name: Validate SSH credentials
-        env:
-          SSH_KEY: ${{ secrets.SSH_KEY }}
-          SSH_USER: ${{ secrets.SSH_USER }}
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-        run: |
-          if [ -z "$SSH_KEY" ] || [ -z "$SSH_USER" ] || [ -z "$SSH_HOST" ]; then
-            echo "::error::Missing deployment credentials. Configure SSH_KEY, SSH_USER and SSH_HOST for the selected environment."
-            exit 1
-          fi
-          if ! printf '%s\n' "$SSH_KEY" | ssh-keygen -y -f /dev/stdin > /dev/null; then
-            echo "::error::SSH_KEY must be a valid, unencrypted SSH private key."
-            exit 1
-          fi
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -231,20 +261,6 @@ jobs:
     environment: ${{ inputs.environment }}
     needs: [detect_theme, build_theme]
     steps:
-      - name: Validate SSH credentials
-        env:
-          SSH_KEY: ${{ secrets.SSH_KEY }}
-          SSH_USER: ${{ secrets.SSH_USER }}
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-        run: |
-          if [ -z "$SSH_KEY" ] || [ -z "$SSH_USER" ] || [ -z "$SSH_HOST" ]; then
-            echo "::error::Missing deployment credentials. Configure SSH_KEY, SSH_USER and SSH_HOST for the selected environment."
-            exit 1
-          fi
-          if ! printf '%s\n' "$SSH_KEY" | ssh-keygen -y -f /dev/stdin > /dev/null; then
-            echo "::error::SSH_KEY must be a valid, unencrypted SSH private key."
-            exit 1
-          fi
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -276,20 +292,6 @@ jobs:
     environment: ${{ inputs.environment }}
     needs: [deploy_theme, deploy_php]
     steps:
-      - name: Validate SSH credentials
-        env:
-          SSH_KEY: ${{ secrets.SSH_KEY }}
-          SSH_USER: ${{ secrets.SSH_USER }}
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-        run: |
-          if [ -z "$SSH_KEY" ] || [ -z "$SSH_USER" ] || [ -z "$SSH_HOST" ]; then
-            echo "::error::Missing deployment credentials. Configure SSH_KEY, SSH_USER and SSH_HOST for the selected environment."
-            exit 1
-          fi
-          if ! printf '%s\n' "$SSH_KEY" | ssh-keygen -y -f /dev/stdin > /dev/null; then
-            echo "::error::SSH_KEY must be a valid, unencrypted SSH private key."
-            exit 1
-          fi
       - name: Login and clear cache
         uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         with:
@@ -309,20 +311,6 @@ jobs:
     needs: [detect_theme, deploy_php]
     if: inputs.initial_deploy
     steps:
-      - name: Validate SSH credentials
-        env:
-          SSH_KEY: ${{ secrets.SSH_KEY }}
-          SSH_USER: ${{ secrets.SSH_USER }}
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-        run: |
-          if [ -z "$SSH_KEY" ] || [ -z "$SSH_USER" ] || [ -z "$SSH_HOST" ]; then
-            echo "::error::Missing deployment credentials. Configure SSH_KEY, SSH_USER and SSH_HOST for the selected environment."
-            exit 1
-          fi
-          if ! printf '%s\n' "$SSH_KEY" | ssh-keygen -y -f /dev/stdin > /dev/null; then
-            echo "::error::SSH_KEY must be a valid, unencrypted SSH private key."
-            exit 1
-          fi
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

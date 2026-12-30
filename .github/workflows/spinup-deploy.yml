@@ -178,7 +178,7 @@ jobs:
           else
             echo "Warning: No SATISPRESS_TOKEN found, skipping Satispress authentication"
           fi
-          composer install --prefer-dist --no-progress --classmap-authoritative
+          composer install --no-dev --prefer-dist --no-progress --classmap-authoritative
 
       - name: Cache PHP dependencies
         id: cache-php
@@ -187,6 +187,7 @@ jobs:
           path: |
             vendor/
             web/app/plugins/
+            web/app/mu-plugins/
             web/wp/
           key: ${{ steps.php-cache-key.outputs.key }}
 
@@ -200,7 +201,8 @@ jobs:
     name: Deploy Bedrock and plugin PHP Files to ${{ inputs.environment }}
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
-    needs: [detect_theme, build_php]
+    # Wait for the theme build: if it fails, nothing may go live.
+    needs: [detect_theme, build_php, build_theme]
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -211,20 +213,79 @@ jobs:
           path: |
             vendor/
             web/app/plugins/
+            web/app/mu-plugins/
             web/wp/
           key: ${{ needs.build_php.outputs.php_cache_key }}
+          # Without these files the deploy would send only what is in git and still succeed.
+          fail-on-cache-miss: true
+
+      # rsync runs without --delete, because files/ also holds uploads and plugins that Composer does
+      # not manage. The manifest of the previous deploy tells which plugins Composer put there.
+      - name: Find plugins removed from Composer
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          set -euo pipefail
+          if [ ! -f vendor/composer/installed.json ]; then
+            echo "::error::vendor/composer/installed.json is missing from the build."
+            exit 1
+          fi
+          key_file=$(mktemp)
+          trap 'rm -f "$key_file"' EXIT
+          printf '%s\n' "$SSH_KEY" > "$key_file"
+          ssh -i "$key_file" -p 22 -l "$SSH_USER" -o BatchMode=yes -o IdentitiesOnly=yes \
+            -o ConnectTimeout=15 -o StrictHostKeyChecking=accept-new -- "$SSH_HOST" \
+            'cat files/vendor/composer/installed.json 2>/dev/null || true' > "$RUNNER_TEMP/previous.json"
+          : > "$RUNNER_TEMP/removed-plugins"
+          if ! jq -r '(.packages? // .)[]
+              | select(.type == "wordpress-plugin" or .type == "wordpress-muplugin")
+              | .["install-path"] // empty
+              | ltrimstr("../../")' "$RUNNER_TEMP/previous.json" > "$RUNNER_TEMP/previous-plugins"; then
+            echo "::warning::Cannot read the previous Composer manifest on the server. No plugins are removed."
+            exit 0
+          fi
+          while IFS= read -r plugin; do
+            # Only a plain directory directly inside plugins/ or mu-plugins/.
+            [[ "$plugin" =~ ^web/app/(mu-)?plugins/[A-Za-z0-9_-][A-Za-z0-9._-]*$ ]] || continue
+            [ -e "$plugin" ] || echo "$plugin" >> "$RUNNER_TEMP/removed-plugins"
+          done < "$RUNNER_TEMP/previous-plugins"
+          echo "Plugins to remove from the server:"
+          cat "$RUNNER_TEMP/removed-plugins"
 
       # Allowlist for the repository root: only what the site needs at runtime is sent, so docs, yarn.lock,
       # scripts and a stray node_modules stay off the server. The first matching rule wins: keep "/*" last.
       - name: Deploy PHP files via rsync
         uses: burnett01/rsync-deployments@b8733f9f81fe2d9c29b756e57cd373429be7bae2 # 9.0.4
         with:
-          switches: -avzr --exclude=".*" --exclude="babel.config.js" --exclude="phpcs.xml" --exclude="web/app/themes/${{ needs.detect_theme.outputs.theme_name }}" --include="/web/" --include="/config/" --include="/vendor/" --include="/composer.json" --include="/composer.lock" --include="/wp-cli.yml" --exclude="/*"
+          switches: -avzr --exclude=".*" --exclude="babel.config.js" --exclude="phpcs.xml" --exclude="web/app/themes/${{ needs.detect_theme.outputs.theme_name }}" --exclude="/vendor/composer/installed.json" --exclude="*.sql" --exclude="*.sql.gz" --exclude="*.sql.zip" --include="/web/" --include="/config/" --include="/vendor/" --include="/composer.json" --include="/composer.lock" --include="/wp-cli.yml" --exclude="/*"
           remote_path: files
           remote_host: ${{ secrets.SSH_HOST }}
           remote_port: 22
           remote_user: ${{ secrets.SSH_USER }}
           remote_key: ${{ secrets.SSH_KEY }}
+
+      # The manifest goes last: if an earlier step fails, a re-run still finds the removed plugins.
+      - name: Remove old plugins and save the Composer manifest
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          set -euo pipefail
+          key_file=$(mktemp)
+          trap 'rm -f "$key_file"' EXIT
+          printf '%s\n' "$SSH_KEY" > "$key_file"
+          remote() {
+            ssh -i "$key_file" -p 22 -l "$SSH_USER" -o BatchMode=yes -o IdentitiesOnly=yes \
+              -o ConnectTimeout=15 -o StrictHostKeyChecking=accept-new -- "$SSH_HOST" "$1"
+          }
+          if [ -s "$RUNNER_TEMP/removed-plugins" ]; then
+            remote 'set -e; cd files; while IFS= read -r plugin; do rm -rf -- "./$plugin"; echo "Removed $plugin"; done' \
+              < "$RUNNER_TEMP/removed-plugins"
+          fi
+          remote 'cat > files/vendor/composer/installed.json' < vendor/composer/installed.json
 
   build_theme:
     name: Build Theme Assets
@@ -269,7 +330,7 @@ jobs:
     name: Deploy Theme Files to ${{ inputs.environment }}
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
-    needs: [detect_theme, build_theme]
+    needs: [detect_theme, build_theme, deploy_php]
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -289,7 +350,7 @@ jobs:
       - name: Deploy theme files via rsync
         uses: burnett01/rsync-deployments@b8733f9f81fe2d9c29b756e57cd373429be7bae2 # 9.0.4
         with:
-          switches: -avzr --delete --delete-excluded --exclude=".*" --exclude="babel.config.js" --exclude="package.json" --exclude="phpcs.xml.dist" --exclude="phpstan.neon.dist" --exclude="*.md" --exclude="yarn.lock" --exclude="package.lock" --exclude="node_modules"
+          switches: -avzr --delete --delete-excluded --exclude=".*" --exclude="babel.config.js" --exclude="package.json" --exclude="phpcs.xml.dist" --exclude="phpstan.neon.dist" --exclude="*.md" --exclude="yarn.lock" --exclude="package-lock.json" --exclude="/*/composer.json" --exclude="/*/composer.lock" --exclude="/*/resources/assets" --exclude="node_modules" --exclude="*.sql" --exclude="*.sql.gz" --exclude="*.sql.zip"
           remote_path: files/web/app/themes/
           path: web/app/themes/
           remote_host: ${{ secrets.SSH_HOST }}

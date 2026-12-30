@@ -255,6 +255,7 @@ that the values are nonempty before connecting.
 - The theme files and built assets are passed between jobs as artifacts, which are deleted once the theme is deployed. If the theme deploy fails they are kept for one day, so you can re-run the failed jobs. After a successful theme deploy, use "Re-run all jobs" instead of re-running only the theme deploy job.
 - Nothing is sent to the server until both the Composer and the theme build have succeeded. The PHP files go first; if that fails, the theme is not deployed.
 - Database dumps (`*.sql`, `*.sql.gz`, `*.sql.zip`) are never sent. Dumps that an earlier deploy put outside the themes directory stay on the server: delete them by hand.
+- Theme build files are not deployed, and are removed from the server if they are there: `resources/assets/`, `composer.json` and `composer.lock` in the root of each theme, and `package.json`, `package-lock.json`, `yarn.lock` and `node_modules`. The site must use the built files in `dist/`, not `resources/assets/`.
 - `require-dev` packages are not deployed. A plugin the site needs belongs in `require`.
 - A plugin or mu-plugin that was in the previous deploy's Composer packages and is not in this build is deleted from the server. The workflow compares the build with `files/vendor/composer/installed.json` on the server. Plugins that Composer never installed, uploads and other files are left alone.
 - Production approval gates and branch restrictions are configured on the calling repository's GitHub Environment, not added by this workflow.

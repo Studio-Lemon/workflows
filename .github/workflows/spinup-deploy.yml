@@ -348,7 +348,7 @@ jobs:
       - name: Deploy theme files via rsync
         uses: burnett01/rsync-deployments@b8733f9f81fe2d9c29b756e57cd373429be7bae2 # 9.0.4
         with:
-          switches: -avzr --delete --delete-excluded --exclude=".*" --exclude="babel.config.js" --exclude="package.json" --exclude="phpcs.xml.dist" --exclude="phpstan.neon.dist" --exclude="*.md" --exclude="yarn.lock" --exclude="package.lock" --exclude="node_modules" --exclude="*.sql" --exclude="*.sql.gz" --exclude="*.sql.zip"
+          switches: -avzr --delete --delete-excluded --exclude=".*" --exclude="babel.config.js" --exclude="package.json" --exclude="phpcs.xml.dist" --exclude="phpstan.neon.dist" --exclude="*.md" --exclude="yarn.lock" --exclude="package-lock.json" --exclude="/*/composer.json" --exclude="/*/composer.lock" --exclude="/*/resources/assets" --exclude="node_modules" --exclude="*.sql" --exclude="*.sql.gz" --exclude="*.sql.zip"
           remote_path: files/web/app/themes/
           path: web/app/themes/
           remote_host: ${{ secrets.SSH_HOST }}

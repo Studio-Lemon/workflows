@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/Studio-Lemon/workflows/compare/v1.3.0...v1.4.0) (2026-12-30)
+
+
+### Features
+
+* send wp-lemon diagnostics after a production deploy ([#30](https://github.com/Studio-Lemon/workflows/issues/30)) ([7e0b77e](https://github.com/Studio-Lemon/workflows/commit/7e0b77e9d8842dc22f076b44c756b72a8f540e88))
+
 ## [1.3.0](https://github.com/Studio-Lemon/workflows/compare/v1.2.1...v1.3.0) (2026-12-30)
 
 
